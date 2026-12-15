@@ -126,7 +126,11 @@ func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parc
 		item["recipientZip"] = r.Postcode
 		item["recipientCountry"] = r.CountryCode()
 	}
-	data, err := c.call(ctx, "CreateParcel", http.MethodPost, "/parcel", []any{item})
+	path := "/parcel"
+	if c.cfg.Sandbox {
+		path = "/parcel?isWeb=false"
+	}
+	data, err := c.call(ctx, "CreateParcel", http.MethodPost, path, []any{item})
 	if err != nil {
 		return parcel.Parcel{}, err
 	}

@@ -136,6 +136,9 @@ func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if res.TrackingNumber != "" && !strings.EqualFold(strings.TrimSpace(res.TrackingNumber), strings.TrimSpace(id)) {
+		return nil, c.api.Invalid("GetLabel")
+	}
 	return c.api.PDF("GetLabel", res.Label)
 }
 
