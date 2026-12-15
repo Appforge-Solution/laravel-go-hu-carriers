@@ -16,6 +16,7 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// Config sets Foxpost credentials, sandbox mode and endpoint overrides.
 type Config struct {
 	Username, Password, APIKey string
 	Sandbox                    bool
@@ -23,6 +24,7 @@ type Config struct {
 	HTTPClient                 *http.Client
 }
 
+// Client handles locker and home delivery requests for one Foxpost account.
 type Client struct {
 	cfg Config
 	api wire.API
@@ -30,6 +32,7 @@ type Client struct {
 
 var _ parcel.Carrier = (*Client)(nil)
 
+// New creates a Foxpost client using the configured service and locker feed.
 func New(cfg Config) *Client {
 	if cfg.BaseURL == "" {
 		cfg.BaseURL = "https://webapi.foxpost.hu"
@@ -82,6 +85,7 @@ type created struct {
 	Errors  []struct{ Code wire.Text }
 }
 
+// CreateParcel registers a shipment and uses its clFoxId for both ID and tracking.
 func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parcel.Parcel, error) {
 	if err := p.Validate(); err != nil {
 		return parcel.Parcel{}, err
@@ -160,6 +164,7 @@ func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parc
 	return parcel.Parcel{ID: id, TrackingNumber: id}, nil
 }
 
+// GetLabel fetches the A6 PDF label for a Foxpost parcel ID.
 func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	if strings.TrimSpace(id) == "" {
 		return nil, parcel.ErrInvalidRequest
@@ -171,6 +176,7 @@ func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	return c.api.PDF("GetLabel", data)
 }
 
+// DeleteParcel requests cancellation by Foxpost parcel ID.
 func (c *Client) DeleteParcel(ctx context.Context, id string) error {
 	if strings.TrimSpace(id) == "" || id == "." || id == ".." {
 		return parcel.ErrInvalidRequest
@@ -184,6 +190,7 @@ type trace struct {
 	ShortName, LongName, Description, Location, ApmName, Place string
 }
 
+// Track returns scans for a Foxpost tracking ID, newest first.
 func (c *Client) Track(ctx context.Context, id string) ([]parcel.Event, error) {
 	if strings.TrimSpace(id) == "" || id == "." || id == ".." {
 		return nil, parcel.ErrInvalidRequest
@@ -213,6 +220,7 @@ func (c *Client) Track(ctx context.Context, id string) ([]parcel.Event, error) {
 	return wire.NewestFirst(events), nil
 }
 
+// MapStatus converts a Foxpost tracking code to a shared parcel status.
 func MapStatus(code string) parcel.Status {
 	switch strings.ToUpper(strings.TrimSpace(code)) {
 	case "CREATE":
@@ -233,6 +241,7 @@ func MapStatus(code string) parcel.Status {
 	return parcel.Unknown
 }
 
+// PickupPoints lists Hungarian lockers, excluding closed and C2C-only locations.
 func (c *Client) PickupPoints(ctx context.Context) ([]parcel.PickupPoint, error) {
 	data, err := c.api.Feed(ctx, c.cfg.FeedURL)
 	if err != nil {

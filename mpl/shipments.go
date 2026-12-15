@@ -59,6 +59,7 @@ func address(a parcel.Address) map[string]string {
 	}
 }
 
+// CreateParcel registers a shipment and uses the tracking number as its parcel ID.
 func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parcel.Parcel, error) {
 	if err := p.Validate(); err != nil {
 		return parcel.Parcel{}, err
@@ -127,6 +128,7 @@ func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parc
 	return parcel.Parcel{ID: res.TrackingNumber, TrackingNumber: res.TrackingNumber, Label: res.Label}, nil
 }
 
+// GetLabel downloads the PDF label for a tracking number in the configured format.
 func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	if strings.TrimSpace(id) == "" {
 		return nil, parcel.ErrInvalidRequest
@@ -142,6 +144,7 @@ func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	return c.api.PDF("GetLabel", res.Label)
 }
 
+// DeleteParcel requests cancellation of a shipment by tracking number.
 func (c *Client) DeleteParcel(ctx context.Context, id string) error {
 	if strings.TrimSpace(id) == "" || id == "." || id == ".." {
 		return parcel.ErrInvalidRequest
@@ -150,11 +153,13 @@ func (c *Client) DeleteParcel(ctx context.Context, id string) error {
 	return err
 }
 
+// Price pairs a tracking number with the price reported at shipment closure.
 type Price struct {
 	TrackingNumber string
 	Price          json.Number
 }
 
+// Manifest contains the handover PDF and prices returned by [Client.CloseShipments].
 type Manifest struct {
 	PDF    []byte
 	Prices []Price

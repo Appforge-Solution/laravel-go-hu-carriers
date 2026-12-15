@@ -14,37 +14,61 @@ import (
 )
 
 type (
-	Carrier       = parcel.Carrier
+	// Carrier defines parcel registration, labels, cancellation, tracking and pickup points.
+	Carrier = parcel.Carrier
+	// ParcelRequest describes one shipment with amounts in whole Hungarian forints.
 	ParcelRequest = parcel.ParcelRequest
-	Parcel        = parcel.Parcel
-	Address       = parcel.Address
-	Event         = parcel.Event
-	Status        = parcel.Status
-	PickupPoint   = parcel.PickupPoint
-	Error         = parcel.Error
+	// Parcel contains the carrier ID, tracking number and any label issued at registration.
+	Parcel = parcel.Parcel
+	// Address holds contact and postal details for a sender or recipient.
+	Address = parcel.Address
+	// Event describes a tracking scan with both normalized and carrier-specific details.
+	Event = parcel.Event
+	// Status is a shipment state shared across carriers.
+	Status = parcel.Status
+	// PickupPoint identifies a collection location or parcel locker.
+	PickupPoint = parcel.PickupPoint
+	// Error describes a failed operation with carrier and protocol details.
+	Error = parcel.Error
 )
 
 const (
-	Pending        = parcel.Pending
-	LabelCreated   = parcel.LabelCreated
-	InTransit      = parcel.InTransit
+	// Pending means the parcel is awaiting processing.
+	Pending = parcel.Pending
+	// LabelCreated means a shipping label has been issued.
+	LabelCreated = parcel.LabelCreated
+	// InTransit means the parcel is moving through the carrier's network.
+	InTransit = parcel.InTransit
+	// OutForDelivery means the parcel is on its final delivery route.
 	OutForDelivery = parcel.OutForDelivery
+	// ReadyForPickup means the recipient can collect the parcel.
 	ReadyForPickup = parcel.ReadyForPickup
-	Delivered      = parcel.Delivered
-	Returned       = parcel.Returned
-	Cancelled      = parcel.Cancelled
-	Exception      = parcel.Exception
-	Unknown        = parcel.Unknown
+	// Delivered means the parcel has reached the recipient.
+	Delivered = parcel.Delivered
+	// Returned means the parcel has been sent back to the sender.
+	Returned = parcel.Returned
+	// Cancelled means the shipment was cancelled.
+	Cancelled = parcel.Cancelled
+	// Exception marks a delivery problem reported by the carrier.
+	Exception = parcel.Exception
+	// Unknown marks a carrier code without a recognized status.
+	Unknown = parcel.Unknown
 )
 
 var (
-	ErrConfiguration   = parcel.ErrConfiguration
-	ErrInvalidRequest  = parcel.ErrInvalidRequest
+	// ErrConfiguration indicates missing or invalid account or endpoint settings.
+	ErrConfiguration = parcel.ErrConfiguration
+	// ErrInvalidRequest indicates invalid parcel data or an invalid identifier.
+	ErrInvalidRequest = parcel.ErrInvalidRequest
+	// ErrInvalidResponse indicates an unusable or inconsistent carrier response.
 	ErrInvalidResponse = parcel.ErrInvalidResponse
-	ErrRejected        = parcel.ErrRejected
-	ErrTransport       = parcel.ErrTransport
+	// ErrRejected indicates an HTTP or API rejection by the carrier.
+	ErrRejected = parcel.ErrRejected
+	// ErrTransport indicates a failure sending the request or reading the response.
+	ErrTransport = parcel.ErrTransport
 )
 
+// NewParcel starts a shipment request with the given merchant reference.
 func NewParcel(reference string) ParcelRequest { return parcel.NewParcel(reference) }
 
 // Config contains default accounts and optional named accounts, keyed by local name.
@@ -86,6 +110,7 @@ func lookup[T any](clients map[string]*T, name string) (*T, error) {
 	return nil, fmt.Errorf("%w: unknown account", ErrConfiguration)
 }
 
+// NewManager builds reusable clients for the default and named carrier accounts.
 func NewManager(cfg Config) *Manager {
 	return &Manager{
 		gls:             gls.New(cfg.GLS),
@@ -99,16 +124,30 @@ func NewManager(cfg Config) *Manager {
 	}
 }
 
-func (m *Manager) GLS() *gls.Client                            { return m.gls }
-func (m *Manager) MPL() *mpl.Client                            { return m.mpl }
-func (m *Manager) Foxpost() *foxpost.Client                    { return m.foxpost }
-func (m *Manager) Packeta() *packeta.Client                    { return m.packeta }
+// GLS returns the default MyGLS client.
+func (m *Manager) GLS() *gls.Client { return m.gls }
+
+// MPL returns the default Magyar Posta client.
+func (m *Manager) MPL() *mpl.Client { return m.mpl }
+
+// Foxpost returns the default Foxpost client.
+func (m *Manager) Foxpost() *foxpost.Client { return m.foxpost }
+
+// Packeta returns the default Packeta client.
+func (m *Manager) Packeta() *packeta.Client { return m.packeta }
+
+// GLSAccount returns the named MyGLS client or an error wrapping [ErrConfiguration].
 func (m *Manager) GLSAccount(name string) (*gls.Client, error) { return lookup(m.glsAccounts, name) }
+
+// MPLAccount returns the named MPL client or an error wrapping [ErrConfiguration].
 func (m *Manager) MPLAccount(name string) (*mpl.Client, error) { return lookup(m.mplAccounts, name) }
+
+// FoxpostAccount returns the named Foxpost client or an error wrapping [ErrConfiguration].
 func (m *Manager) FoxpostAccount(name string) (*foxpost.Client, error) {
 	return lookup(m.foxpostAccounts, name)
 }
 
+// PacketaAccount returns the named Packeta client or an error wrapping [ErrConfiguration].
 func (m *Manager) PacketaAccount(name string) (*packeta.Client, error) {
 	return lookup(m.packetaAccounts, name)
 }

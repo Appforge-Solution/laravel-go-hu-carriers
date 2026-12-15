@@ -18,16 +18,23 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// Printer selects the MyGLS label layout and output format.
 type Printer string
 
 const (
-	A4_2x2          Printer = "A4_2x2"
-	Connect         Printer = "Connect"
-	Thermo          Printer = "Thermo"
+	// A4_2x2 requests a two-by-two label layout on A4 paper.
+	A4_2x2 Printer = "A4_2x2"
+	// Connect selects the default GLS Connect label format.
+	Connect Printer = "Connect"
+	// Thermo requests the MyGLS thermal printer layout.
+	Thermo Printer = "Thermo"
+	// ShipItThermoPdf requests a ShipIt thermal label in PDF format.
 	ShipItThermoPdf Printer = "ShipItThermoPdf"
-	ThermoZPL       Printer = "ThermoZPL"
+	// ThermoZPL requests thermal printer commands in ZPL format.
+	ThermoZPL Printer = "ThermoZPL"
 )
 
+// Config sets MyGLS credentials, client number, printer and endpoint overrides.
 type Config struct {
 	Username, Password string
 	ClientNumber       int
@@ -37,6 +44,7 @@ type Config struct {
 	HTTPClient         *http.Client
 }
 
+// Client handles MyGLS requests for one customer account.
 type Client struct {
 	cfg Config
 	api wire.API
@@ -44,6 +52,7 @@ type Client struct {
 
 var _ parcel.Carrier = (*Client)(nil)
 
+// New creates a MyGLS client, defaulting to the Connect printer format.
 func New(cfg Config) *Client {
 	if cfg.BaseURL == "" {
 		cfg.BaseURL = "https://api.mygls.hu"
@@ -151,6 +160,7 @@ func (c *Client) printOptions() map[string]any {
 	return map[string]any{"TypeOfPrinter": c.cfg.Printer, "PrintPosition": 1, "ShowPrintDialog": false}
 }
 
+// CreateParcel registers a shipment and returns its parcel ID, tracking number and label.
 func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parcel.Parcel, error) {
 	if err := p.Validate(); err != nil {
 		return parcel.Parcel{}, err
@@ -200,6 +210,7 @@ func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parc
 	return result, nil
 }
 
+// GetLabel retrieves a previously printed label by numeric parcel ID.
 func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	n, err := wire.PositiveID(id)
 	if err != nil {
@@ -217,6 +228,7 @@ func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	return out.Labels, nil
 }
 
+// DeleteParcel requests label cancellation by parcel ID and checks the deletion result.
 func (c *Client) DeleteParcel(ctx context.Context, id string) error {
 	n, err := wire.PositiveID(id)
 	if err != nil {
@@ -249,8 +261,10 @@ func ParseWCFDate(value string) (time.Time, error) {
 	return time.UnixMilli(ms).UTC(), nil
 }
 
+// FormatWCFDate encodes t as Unix milliseconds in the MyGLS /Date(...)/ format.
 func FormatWCFDate(t time.Time) string { return fmt.Sprintf("/Date(%d)/", t.UnixMilli()) }
 
+// Track returns scans for a numeric parcel number, newest first.
 func (c *Client) Track(ctx context.Context, number string) ([]parcel.Event, error) {
 	n, err := wire.PositiveID(number)
 	if err != nil {
@@ -281,6 +295,7 @@ func (c *Client) Track(ctx context.Context, number string) ([]parcel.Event, erro
 	return wire.NewestFirst(events), nil
 }
 
+// MapStatus converts a MyGLS status code to a shared parcel status.
 func MapStatus(code string) parcel.Status {
 	n, _ := strconv.Atoi(strings.TrimSpace(code))
 	switch n {
@@ -302,6 +317,7 @@ func MapStatus(code string) parcel.Status {
 	return parcel.Unknown
 }
 
+// PickupPoints lists Hungarian GLS ParcelShops and lockers from the delivery point feed.
 func (c *Client) PickupPoints(ctx context.Context) ([]parcel.PickupPoint, error) {
 	data, err := c.api.Feed(ctx, c.cfg.FeedURL)
 	if err != nil {

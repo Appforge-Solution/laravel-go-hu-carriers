@@ -26,6 +26,7 @@ func From(ctx context.Context) *hucarriers.Manager {
 	return laravel.ServicesOf[*hucarriers.Manager](ctx)
 }
 
+// Register loads carrier accounts and binds the shared shipping manager to Laravel.
 func (provider) Register(app *laravel.Registrar) error {
 	env := app.Env()
 	var cfg hucarriers.Config

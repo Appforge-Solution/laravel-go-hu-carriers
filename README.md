@@ -1,8 +1,9 @@
 # Hungarian parcel carriers for Go
 
 [![CI](https://github.com/Appforge-Solution/laravel-go-hu-carriers/actions/workflows/ci.yml/badge.svg)](https://github.com/Appforge-Solution/laravel-go-hu-carriers/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/Appforge-Solution/laravel-go-hu-carriers.svg)](https://pkg.go.dev/github.com/Appforge-Solution/laravel-go-hu-carriers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Go 1.27+](https://img.shields.io/badge/Go-1.27+-00ADD8.svg)](go.mod)
+[![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](go.mod)
 
 Create, label, track and cancel parcels with **GLS Hungary (MyGLS)**, **MPL (Magyar Posta API v2)**, **Foxpost** and **Packeta**. Fetch Hungarian pickup points through the same client. The carrier clients and manager use the Go standard library. Only `laravelcarriers` imports Laravel Go. See [llms.txt](llms.txt) for a concise AI-agent reference.
 

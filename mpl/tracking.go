@@ -12,6 +12,7 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// Track returns MPL scans for a tracking number, newest first.
 func (c *Client) Track(ctx context.Context, number string) ([]parcel.Event, error) {
 	if strings.TrimSpace(number) == "" {
 		return nil, parcel.ErrInvalidRequest
@@ -91,6 +92,7 @@ func MapStatus(category, description string) parcel.Status {
 	return parcel.Unknown
 }
 
+// PickupPoints combines the Magyar Posta pickup point and locker feeds.
 func (c *Client) PickupPoints(ctx context.Context) ([]parcel.PickupPoint, error) {
 	var points []parcel.PickupPoint
 	for _, kind := range []string{"PP", "CS"} {

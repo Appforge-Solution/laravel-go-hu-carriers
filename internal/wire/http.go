@@ -16,11 +16,13 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// API associates a carrier name with the HTTP client used for its requests.
 type API struct {
 	Name   string
 	Client *http.Client
 }
 
+// New copies the supplied client, disables redirects and defaults a zero timeout to 30 seconds.
 func New(name string, client *http.Client) API {
 	if client == nil {
 		client = http.DefaultClient
@@ -34,14 +36,17 @@ func New(name string, client *http.Client) API {
 	return API{name, &c}
 }
 
+// Invalid reports an invalid response for the given operation.
 func (a API) Invalid(op string) error {
 	return &parcel.Error{Carrier: a.Name, Operation: op, Err: parcel.ErrInvalidResponse}
 }
 
+// Rejected records a carrier rejection and its API error code.
 func (a API) Rejected(op, code string) error {
 	return &parcel.Error{Carrier: a.Name, Operation: op, Code: code, Err: parcel.ErrRejected}
 }
 
+// Do sends a request and reads at most 64 MiB of a successful response.
 func (a API) Do(ctx context.Context, op, method, endpoint string, body []byte, headers http.Header) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, bytes.NewReader(body))
 	if err != nil || req.URL.Host == "" || (req.URL.Scheme != "https" && req.URL.Scheme != "http") || req.URL.User != nil {
@@ -82,10 +87,12 @@ func (a API) transport(op string, err error) error {
 	return &parcel.Error{Carrier: a.Name, Operation: op, Err: cause}
 }
 
+// Feed downloads a pickup point feed with a GET request.
 func (a API) Feed(ctx context.Context, endpoint string) ([]byte, error) {
 	return a.Do(ctx, "PickupPoints", http.MethodGet, endpoint, nil, nil)
 }
 
+// PDF returns data if it starts with the PDF signature.
 func (a API) PDF(op string, data []byte) ([]byte, error) {
 	if !bytes.HasPrefix(data, []byte("%PDF-")) {
 		return nil, a.Invalid(op)
@@ -96,6 +103,7 @@ func (a API) PDF(op string, data []byte) ([]byte, error) {
 // Text accepts JSON string and numeric identifiers without losing precision.
 type Text string
 
+// UnmarshalJSON decodes a string, number or null without rounding numeric IDs.
 func (t *Text) UnmarshalJSON(b []byte) error {
 	if string(b) == "null" {
 		*t = ""
@@ -112,6 +120,7 @@ func (t *Text) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// PositiveID parses a positive decimal identifier without a leading plus sign.
 func PositiveID(s string) (int64, error) {
 	n, err := strconv.ParseInt(s, 10, 64)
 	if err != nil || n < 1 || strings.HasPrefix(s, "+") {
@@ -120,11 +129,13 @@ func PositiveID(s string) (int64, error) {
 	return n, nil
 }
 
+// NewestFirst stably sorts events in place by descending timestamp and returns the slice.
 func NewestFirst(events []parcel.Event) []parcel.Event {
 	slices.SortStableFunc(events, func(a, b parcel.Event) int { return b.At.Compare(a.At) })
 	return events
 }
 
+// LocalTime tries the supplied layouts in order, interpreting unzoned times in zone.
 func LocalTime(zone, value string, layouts ...string) (time.Time, error) {
 	loc, err := time.LoadLocation(zone)
 	if err != nil {

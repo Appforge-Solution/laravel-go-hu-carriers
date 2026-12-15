@@ -19,12 +19,14 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// Config sets the API password, pickup feed key, sender and endpoint overrides.
 type Config struct {
 	APIPassword, APIKey, Sender string
 	BaseURL, FeedURL            string
 	HTTPClient                  *http.Client
 }
 
+// Client handles Packeta shipments and pickup point feeds for one account.
 type Client struct {
 	cfg Config
 	api wire.API
@@ -32,6 +34,7 @@ type Client struct {
 
 var _ parcel.Carrier = (*Client)(nil)
 
+// New creates a Packeta client with default API and feed URLs unless overridden.
 func New(cfg Config) *Client {
 	cfg.BaseURL = cmp.Or(cfg.BaseURL, "https://www.zasilkovna.cz")
 	cfg.FeedURL = cmp.Or(cfg.FeedURL, "https://pickup-point.api.packeta.com")
@@ -112,6 +115,7 @@ func (c *Client) call(ctx context.Context, op string, req request) (*result, err
 	return res.Result, nil
 }
 
+// CreateParcel registers a packet and returns its numeric ID and Z-prefixed barcode.
 func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parcel.Parcel, error) {
 	if err := p.Validate(); err != nil {
 		return parcel.Parcel{}, err
@@ -160,6 +164,7 @@ func (c *Client) CreateParcel(ctx context.Context, p parcel.ParcelRequest) (parc
 	return parcel.Parcel{ID: res.ID, TrackingNumber: res.Barcode}, nil
 }
 
+// GetLabel downloads the A6 PDF label for a Packeta packet ID.
 func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	res, err := c.call(ctx, "packetLabelPdf", request{PacketID: id, Format: "A6 on A6", Offset: "0"})
 	if err != nil {
@@ -172,11 +177,13 @@ func (c *Client) GetLabel(ctx context.Context, id string) ([]byte, error) {
 	return c.api.PDF("packetLabelPdf", data)
 }
 
+// DeleteParcel requests cancellation of a packet by ID.
 func (c *Client) DeleteParcel(ctx context.Context, id string) error {
 	_, err := c.call(ctx, "cancelPacket", request{PacketID: id})
 	return err
 }
 
+// Track returns Packeta tracking events, newest first.
 func (c *Client) Track(ctx context.Context, number string) ([]parcel.Event, error) {
 	res, err := c.call(ctx, "packetTracking", request{PacketID: number})
 	if err != nil {
@@ -199,6 +206,7 @@ func (c *Client) Track(ctx context.Context, number string) ([]parcel.Event, erro
 	return wire.NewestFirst(events), nil
 }
 
+// MapStatus converts a numeric Packeta event code to a shared parcel status.
 func MapStatus(code string) parcel.Status {
 	n, _ := strconv.Atoi(strings.TrimSpace(code))
 	switch n {
@@ -226,6 +234,7 @@ type point struct {
 	Status                      struct{ StatusID wire.Text }
 }
 
+// PickupPoints lists Hungarian branches and boxes using the configured API key.
 func (c *Client) PickupPoints(ctx context.Context) ([]parcel.PickupPoint, error) {
 	if c.cfg.APIKey == "" {
 		return nil, parcel.ErrConfiguration

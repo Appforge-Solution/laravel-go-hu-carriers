@@ -19,6 +19,7 @@ import (
 	"github.com/Appforge-Solution/laravel-go-hu-carriers/parcel"
 )
 
+// Config sets MPL credentials, accounting details, label format and endpoints.
 type Config struct {
 	ClientID, ClientSecret, APIKey, AccountingCode string
 	Agreement, AccountNumber, WebshopID, LabelType string
@@ -39,6 +40,7 @@ type Client struct {
 
 var _ parcel.Carrier = (*Client)(nil)
 
+// New creates an MPL client with its own token cache and an A6 default label size.
 func New(cfg Config) *Client {
 	if cfg.BaseURL == "" {
 		cfg.BaseURL = "https://core.api.posta.hu"

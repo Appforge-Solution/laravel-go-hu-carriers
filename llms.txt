@@ -2,6 +2,13 @@
 
 > Unified Go 1.27+ and Laravel Go (`go.laravel.com v0.3.0`) shipping SDK for GLS Hungary (MyGLS), MPL (Magyar Posta), Foxpost, and Packeta. Standard-library core; `laravelcarriers` registers `*hucarriers.Manager` via `laravel.Package`.
 
+## Entry points
+
+- [Quickstart and configuration](https://github.com/Appforge-Solution/laravel-go-hu-carriers/blob/main/README.md)
+- [Security policy](https://github.com/Appforge-Solution/laravel-go-hu-carriers/blob/main/SECURITY.md)
+- [Integration skill](https://github.com/Appforge-Solution/laravel-go-hu-carriers/blob/main/skills/laravel-go-hu-carriers/SKILL.md)
+- [API reference on pkg.go.dev](https://pkg.go.dev/github.com/Appforge-Solution/laravel-go-hu-carriers)
+
 ## Install
 
 - Module: `go get github.com/Appforge-Solution/laravel-go-hu-carriers`
