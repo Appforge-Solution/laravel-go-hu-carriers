@@ -1,6 +1,10 @@
 # Hungarian parcel carriers for Go
 
-Create, label, track and cancel parcels with GLS Hungary, MPL, Foxpost and Packeta. Fetch Hungarian pickup points through the same client. The carrier clients and manager use the Go standard library. Only `laravelcarriers` imports Laravel Go.
+[![CI](https://github.com/Appforge-Solution/laravel-go-hu-carriers/actions/workflows/ci.yml/badge.svg)](https://github.com/Appforge-Solution/laravel-go-hu-carriers/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Go 1.27+](https://img.shields.io/badge/Go-1.27+-00ADD8.svg)](go.mod)
+
+Create, label, track and cancel parcels with **GLS Hungary (MyGLS)**, **MPL (Magyar Posta API v2)**, **Foxpost** and **Packeta**. Fetch Hungarian pickup points through the same client. The carrier clients and manager use the Go standard library. Only `laravelcarriers` imports Laravel Go. See [llms.txt](llms.txt) for a concise AI-agent reference.
 
 Requires Go 1.27 or newer. The Laravel integration targets `go.laravel.com v0.3.0`.
 
@@ -86,7 +90,9 @@ go vet ./...
 
 Install the [integration skill](skills/laravel-go-hu-carriers/SKILL.md) with `npx skills add Appforge-Solution/laravel-go-hu-carriers --skill laravel-go-hu-carriers`.
 
-[MIT license](LICENSE) · [Security](SECURITY.md)
+[MIT license](LICENSE) · [Security](SECURITY.md) · [llms.txt](llms.txt)
 
-Maintained by AppForge Solution Kft. (https://appforge.hu)
+---
+
+<sub>Maintained by [AppForge Solution Kft.](https://appforge.hu) — custom enterprise ERP, e-commerce logistics, and production AI engineering in Budapest & the EU.</sub>
 

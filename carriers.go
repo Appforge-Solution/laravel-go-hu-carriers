@@ -1,4 +1,5 @@
-// Package hucarriers provides a common shipping API and named carrier accounts.
+// Package hucarriers provides a unified Go shipping API for Hungary's four major
+// parcel carriers: GLS Hungary (MyGLS), MPL (Magyar Posta API v2), Foxpost, and Packeta.
 // The optional Laravel Go integration lives in the laravelcarriers subpackage.
 package hucarriers
 

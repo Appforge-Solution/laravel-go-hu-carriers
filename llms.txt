@@ -19,4 +19,4 @@
 ## Links
 
 - Source: https://github.com/Appforge-Solution/laravel-go-hu-carriers
-- Maintainer: AppForge Solution Kft. (https://appforge.hu)
+- Maintainer: [AppForge Solution Kft.](https://appforge.hu)
